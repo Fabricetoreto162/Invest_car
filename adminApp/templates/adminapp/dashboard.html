@@ -1,0 +1,114 @@
+{% extends "adminapp/base_admin.html" %}
+
+{% block content %}
+
+<div class="container-fluid">
+
+    <!-- STATISTICS -->
+
+    <div class="row g-4 mb-4">
+
+        <div class="col-md-3">
+            <div class="card shadow-sm border-0">
+                <div class="card-body text-center">
+                    <h6 class="text-muted">Total Users</h6>
+                    <h3 class="fw-bold">{{ total_users }}</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card shadow-sm border-0">
+                <div class="card-body text-center">
+                    <h6 class="text-muted">Main Balance (Users)</h6>
+                    <h3 class="fw-bold text-primary">
+                        {{ total_main_balance }} USDT
+                    </h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card shadow-sm border-0">
+                <div class="card-body text-center">
+                    <h6 class="text-muted">Withdraw Balance (Users)</h6>
+                    <h3 class="fw-bold text-success">
+                        {{ total_withdraw_balance }} USDT
+                    </h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card shadow-sm border-0">
+                <div class="card-body text-center">
+                    <h6 class="text-muted">Pending Withdrawals</h6>
+                    <h3 class="fw-bold text-warning">
+                        {{ pending_withdrawals }}
+                    </h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card shadow-sm border-0">
+                <div class="card-body text-center">
+                    <h6 class="text-muted">Completed Withdrawals</h6>
+                    <h3 class="fw-bold text-success">
+                        {{ completed_withdrawals }}
+                    </h3>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- QUICK ACTIONS -->
+
+    <div class="card shadow-sm border-0">
+        <div class="card-body">
+
+            <h5 class="mb-3">Quick Actions</h5>
+
+            <div class="row g-3">
+
+                <div class="col-md-3">
+                    <a href="{% url 'manage_users' %}" class="btn btn-primary w-100">
+                        👥 Manage Users
+                    </a>
+                </div>
+
+                <div class="col-md-3">
+                    <a href="{% url 'manage_withdrawals' %}" class="btn btn-success w-100">
+                        💸 Manage Withdrawals
+                    </a>
+                </div>
+
+                <div class="col-md-3">
+                    <a href="{% url 'manage_deposits' %}" class="btn btn-warning w-100">
+                        💰 Manage Deposits
+                    </a>
+                </div>
+
+                <div class="col-md-3">
+                    <a href="{% url 'manage_tasks' %}" class="btn btn-dark w-100">
+                        📋 Manage Tasks
+                    </a>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+
+    <!-- FOOTER -->
+
+    <div class="text-center mt-4 text-muted">
+        Admin Panel — USDT TRC20 System
+    </div>
+
+</div>
+
+{% endblock %}

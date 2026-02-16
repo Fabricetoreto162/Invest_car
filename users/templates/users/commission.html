@@ -1,0 +1,390 @@
+{% extends "users/base.html" %}
+{% load static %}
+
+{% block title %}
+{% if current_language == "en" %}Commission{% else %}Commission{% endif %}
+{% endblock %}
+
+{% block content %}
+
+<style>
+    /* ===== VARIABLES (cohérence avec base.html) ===== */
+    :root {
+        --primary: #dc3545;
+        --primary-light: #f86473;
+        --primary-dark: #b02a37;
+        --bg-light: #f8f9fa;
+        --text-dark: #212529;
+        --text-muted: #6c757d;
+        --shadow-sm: 0 4px 12px rgba(0,0,0,0.05);
+        --shadow-md: 0 8px 24px rgba(0,0,0,0.1);
+        --border-radius: 1rem;
+        --transition: all 0.3s ease;
+    }
+
+    /* ===== BACKGROUND OVERLAY ===== */
+    body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        background: linear-gradient(145deg, #0b1a2b 0%, #1a3a5e 100%);
+        filter: blur(60px) brightness(0.9);
+        transform: scale(1.1);
+        z-index: -2;
+    }
+
+    /* ===== BANNER ===== */
+    .banner img {
+        width: 100%;
+        height: 240px;
+        object-fit: cover;
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow-md);
+        margin-top: 0.5rem;
+        transition: var(--transition);
+        border: 3px solid rgba(255,255,255,0.1);
+    }
+
+    .banner img:hover {
+        transform: scale(1.02);
+        box-shadow: 0 16px 32px rgba(0,0,0,0.2);
+    }
+
+    /* ===== SECTIONS ===== */
+    .section {
+        background: rgba(255, 255, 255, 0.07);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        margin: 1.8rem 0;
+        padding: 1.8rem 1.5rem;
+        border-radius: var(--border-radius);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        box-shadow: var(--shadow-md);
+        transition: var(--transition);
+    }
+
+    .section:hover {
+        background: rgba(255, 255, 255, 0.1);
+        border-color: rgba(255, 75, 75, 0.3);
+    }
+
+    .section h2 {
+        text-align: center;
+        border-bottom: 3px solid var(--primary);
+        padding-bottom: 0.75rem;
+        color: white;
+        font-weight: 700;
+        font-size: 1.8rem;
+        margin-bottom: 2rem;
+        letter-spacing: -0.5px;
+        text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+    }
+
+    /* ===== TABLES ===== */
+    table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0 6px;
+        font-size: 0.9rem;
+        color: white;
+    }
+
+    th, td {
+        padding: 0.9rem 0.5rem;
+        text-align: center;
+        background: rgba(10, 30, 50, 0.7);
+        border: none;
+        white-space: nowrap;
+    }
+
+    th {
+        background: rgba(220, 53, 69, 0.9);
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        font-size: 0.8rem;
+        color: white;
+        border-radius: 30px 30px 0 0;
+    }
+
+    td {
+        background: rgba(15, 35, 55, 0.8);
+        backdrop-filter: blur(4px);
+        border-radius: 12px;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        transition: var(--transition);
+    }
+
+    td:hover {
+        background: rgba(30, 60, 90, 0.9);
+        transform: scale(1.02);
+    }
+
+    /* Première colonne en gras */
+    td:first-child {
+        font-weight: 700;
+        color: var(--primary-light);
+    }
+
+    /* ===== JOB CARDS ===== */
+    .job-card {
+        display: flex;
+        align-items: center;
+        background: rgba(15, 35, 55, 0.8);
+        backdrop-filter: blur(8px);
+        border: 1px solid rgba(255, 215, 0, 0.3);
+        border-radius: 60px 20px 20px 60px; /* forme originale améliorée */
+        margin: 1.5rem 0;
+        padding: 1rem 1.5rem;
+        box-shadow: var(--shadow-sm);
+        transition: var(--transition);
+        cursor: default;
+    }
+
+    .job-card:hover {
+        transform: translateX(10px);
+        background: rgba(25, 55, 85, 0.9);
+        border-color: var(--primary);
+        box-shadow: var(--shadow-md);
+    }
+
+    .job-card img {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        background: white;
+        padding: 6px;
+        margin-right: 20px;
+        object-fit: cover;
+        box-shadow: 0 8px 16px rgba(0,0,0,0.3);
+        border: 3px solid var(--primary);
+        transition: var(--transition);
+    }
+
+    .job-card:hover img {
+        transform: rotate(5deg) scale(1.1);
+        border-color: gold;
+    }
+
+    .job-details {
+        color: white;
+    }
+
+    .job-details h2 {
+        margin: 0 0 0.5rem 0;
+        font-size: 1.8rem;
+        font-weight: 800;
+        background: linear-gradient(135deg, #fff, #ffd966);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        line-height: 1.2;
+    }
+
+    .job-details p {
+        margin: 0;
+        font-size: 1rem;
+        color: rgba(255,255,255,0.9);
+        max-width: 500px;
+        line-height: 1.5;
+    }
+
+    /* ===== EXPLANATION CARD ===== */
+    .explanation {
+        font-size: 1rem;
+        margin-top: 2rem;
+        background: rgba(10, 25, 45, 0.8);
+        backdrop-filter: blur(4px);
+        padding: 1.5rem 2rem;
+        border-radius: 60px;
+        border: 1px solid rgba(255, 215, 0, 0.4);
+        color: white;
+        text-align: center;
+        font-weight: 500;
+        letter-spacing: 0.3px;
+        box-shadow: var(--shadow-sm);
+        transition: var(--transition);
+    }
+
+    .explanation:hover {
+        background: rgba(25, 50, 80, 0.9);
+        border-color: var(--primary);
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 768px) {
+        .section {
+            padding: 1rem;
+        }
+        .section h2 {
+            font-size: 1.5rem;
+        }
+        table {
+            font-size: 0.7rem;
+        }
+        th, td {
+            padding: 0.5rem 0.2rem;
+        }
+        .job-card {
+            flex-direction: column;
+            text-align: center;
+            border-radius: 30px;
+            padding: 1.5rem;
+        }
+        .job-card img {
+            margin-right: 0;
+            margin-bottom: 1rem;
+        }
+        .job-details h2 {
+            font-size: 1.5rem;
+        }
+        .job-details p {
+            font-size: 0.9rem;
+        }
+        .explanation {
+            font-size: 0.9rem;
+            padding: 1rem;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .banner img {
+            height: 160px;
+        }
+        table {
+            font-size: 0.6rem;
+        }
+        th, td {
+            padding: 0.4rem 0.1rem;
+        }
+    }
+</style>
+
+<!-- Banner -->
+<div class="banner" style="padding-top:50px;">
+    <img src="{% static 'images/car1.jfif' %}">
+</div>
+
+<!-- Income Table -->
+<div class="section">
+
+<h2>
+{% if current_language == "en" %}
+Income Table (USDT)
+{% else %}
+Tableau des revenus (USDT)
+{% endif %}
+</h2>
+
+<table>
+<tr>
+<th>{% if current_language == "en" %}Level{% else %}Niveau{% endif %}</th>
+<th>{% if current_language == "en" %}Deposit{% else %}Dépôt{% endif %}</th>
+<th>{% if current_language == "en" %}Daily{% else %}Quotidien{% endif %}</th>
+<th>{% if current_language == "en" %}Tasks{% else %}Tâches{% endif %}</th>
+<th>{% if current_language == "en" %}Commission{% else %}Commission{% endif %}</th>
+<th>{% if current_language == "en" %}Monthly{% else %}Mensuel{% endif %}</th>
+<th>{% if current_language == "en" %}Yearly{% else %}Annuel{% endif %}</th>
+</tr>
+
+<tr><td>Intern</td><td>0</td><td>2</td><td>2</td><td>1</td><td>---</td><td>---</td></tr>
+<tr><td>JOB1</td><td>10</td><td>3</td><td>3</td><td>1</td><td>90</td><td>1080</td></tr>
+<tr><td>JOB2</td><td>30</td><td>5</td><td>5</td><td>2</td><td>150</td><td>1800</td></tr>
+<tr><td>JOB3</td><td>100</td><td>12</td><td>7</td><td>3</td><td>360</td><td>4320</td></tr>
+<tr><td>JOB4</td><td>300</td><td>35</td><td>10</td><td>5</td><td>1050</td><td>12600</td></tr>
+<tr><td>JOB5</td><td>900</td><td>90</td><td>15</td><td>10</td><td>2700</td><td>32400</td></tr>
+<tr><td>JOB6</td><td>2000</td><td>180</td><td>20</td><td>20</td><td>5400</td><td>64800</td></tr>
+<tr><td>JOB7</td><td>5000</td><td>450</td><td>25</td><td>40</td><td>13500</td><td>162000</td></tr>
+<tr><td>JOB8</td><td>10000</td><td>900</td><td>30</td><td>70</td><td>27000</td><td>324000</td></tr>
+<tr><td>JOB9</td><td>20000</td><td>1800</td><td>40</td><td>120</td><td>54000</td><td>648000</td></tr>
+
+</table>
+</div>
+
+<!-- JOB CARDS -->
+{% for i in "123456789"|make_list %}
+
+<div class="job-card">
+    <img src="{% static 'images/icone.jfif' %}">
+    <div class="job-details">
+
+        <h2>JOB {{ i }}</h2>
+
+        <p>
+        {% if current_language == "en" %}
+        Deposit increases with level. Daily earnings grow and more tasks are available.
+        {% else %}
+        Le dépôt augmente avec le niveau. Les gains quotidiens augmentent et plus de tâches sont disponibles.
+        {% endif %}
+        </p>
+
+    </div>
+</div>
+
+{% endfor %}
+
+<!-- Invitation -->
+<div class="section">
+
+<h2>
+{% if current_language == "en" %}
+Invitation Rewards
+{% else %}
+Récompenses d'invitation
+{% endif %}
+</h2>
+
+<table>
+<tr>
+<th>{% if current_language == "en" %}Level{% else %}Niveau{% endif %}</th>
+<th>A (10%)</th>
+<th>B (3%)</th>
+<th>C (1%)</th>
+</tr>
+
+<tr><td>JOB1</td><td>1</td><td>0.3</td><td>0.1</td></tr>
+<tr><td>JOB2</td><td>3</td><td>0.9</td><td>0.3</td></tr>
+<tr><td>JOB3</td><td>10</td><td>3</td><td>1</td></tr>
+<tr><td>JOB4</td><td>30</td><td>9</td><td>3</td></tr>
+<tr><td>JOB5</td><td>90</td><td>27</td><td>9</td></tr>
+
+</table>
+
+<div class="explanation">
+{% if current_language == "en" %}
+Invite users and earn commission from their deposits.
+{% else %}
+Invitez des utilisateurs et gagnez une commission sur leurs dépôts.
+{% endif %}
+</div>
+
+</div>
+
+<!-- Task Management -->
+<div class="section">
+
+<h2>
+{% if current_language == "en" %}
+Task Management Rewards
+{% else %}
+Récompenses de gestion des tâches
+{% endif %}
+</h2>
+
+<table>
+<tr>
+<th>{% if current_language == "en" %}Level{% else %}Niveau{% endif %}</th>
+<th>A (5%)</th>
+<th>B (2%)</th>
+<th>C (1%)</th>
+</tr>
+
+<tr><td>JOB1</td><td>0.05</td><td>0.02</td><td>0.01</td></tr>
+<tr><td>JOB2</td><td>0.1</td><td>0.04</td><td>0.02</td></tr>
+<tr><td>JOB3</td><td>0.3</td><td>0.1</td><td>0.05</td></tr>
+
+</table>
+
+</div>
+
+{% endblock %}

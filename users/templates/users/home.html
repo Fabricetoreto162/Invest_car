@@ -1,0 +1,429 @@
+{% extends "users/base.html" %}
+{% load static %}
+
+{% block title %}Home{% endblock %}
+
+{% block content %}
+
+<style>
+    /* ===== VARIABLES (cohérence avec base.html) ===== */
+    :root {
+        --primary: #dc3545;
+        --primary-light: #f86473;
+        --primary-dark: #b02a37;
+        --bg-light: #f8f9fa;
+        --shadow-sm: 0 4px 12px rgba(0,0,0,0.05);
+        --shadow-md: 0 8px 20px rgba(0,0,0,0.1);
+        --border-radius: 1rem;
+        --transition: all 0.3s ease;
+    }
+
+    /* ===== BANNER ===== */
+    .banner {
+        height: 200px;
+        border-radius: var(--border-radius);
+        overflow: hidden;
+        position: relative;
+        margin-bottom: 1.5rem;
+        margin-top: 0; /* le main a déjà un padding-top */
+        box-shadow: var(--shadow-md);
+    }
+
+    .banner img {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        opacity: 0;
+        animation: slide 12s infinite;
+        border-radius: var(--border-radius);
+    }
+
+    .banner img:nth-child(1) { animation-delay: 0s; }
+    .banner img:nth-child(2) { animation-delay: 4s; }
+    .banner img:nth-child(3) { animation-delay: 8s; }
+
+    @keyframes slide {
+        0% { opacity: 0; }
+        8% { opacity: 1; }
+        33% { opacity: 1; }
+        41% { opacity: 0; }
+        100% { opacity: 0; }
+    }
+
+    /* ===== NOTICE MARQUEE ===== */
+    .notice {
+        margin: 1rem 0;
+        background: white;
+        color: #212529;
+        border-radius: 50px;
+        padding: 0.5rem 1rem;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 0.95rem;
+        box-shadow: var(--shadow-sm);
+        border: 1px solid rgba(0,0,0,0.05);
+        height: 60px;
+    }
+
+    .notice img {
+        width: 28px;
+        height: 28px;
+        flex-shrink: 0;
+    }
+
+    .notice-box {
+        overflow: hidden;
+        height: 32px;
+        flex: 1;
+        position: relative;
+        mask-image: linear-gradient(90deg, transparent 0, black 10px, black 90%, transparent 100%);
+        -webkit-mask-image: linear-gradient(90deg, transparent 0, black 10px, black 90%, transparent 100%);
+    }
+
+    .notice-marquee {
+        display: flex;
+        flex-direction: column;
+        animation: noticeScroll 15s cubic-bezier(0.5, 0, 0.5, 1) infinite;
+    }
+
+    .notice-item {
+        height: 32px;
+        display: flex;
+        align-items: center;
+        white-space: nowrap;
+        font-size: 0.9rem;
+        color: #2c3e50;
+        font-weight: 500;
+        padding: 0 5px;
+    }
+
+    /* Animation pour 5 éléments (hauteur 32px) */
+    @keyframes noticeScroll {
+        0%, 15% { transform: translateY(0); }              /* premier */
+        20%, 35% { transform: translateY(-32px); }         /* deuxième */
+        40%, 55% { transform: translateY(-64px); }         /* troisième */
+        60%, 75% { transform: translateY(-96px); }         /* quatrième */
+        80%, 95% { transform: translateY(-128px); }        /* cinquième */
+        100% { transform: translateY(0); }                  /* retour rapide */
+    }
+
+    /* ===== MENU ===== */
+    .menu {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 15px;
+        margin: 2rem 0;
+    }
+
+    .menu-item {
+        background: white;
+        border-radius: 16px;
+        padding: 1rem 0.5rem;
+        text-align: center;
+        box-shadow: var(--shadow-sm);
+        cursor: pointer;
+        transition: var(--transition);
+        border: 1px solid rgba(0,0,0,0.02);
+    }
+
+    .menu-item:hover {
+        transform: translateY(-6px);
+        box-shadow: var(--shadow-md);
+        background: linear-gradient(145deg, #ffffff, #f8f9fa);
+    }
+
+    .menu-item img {
+        width: 48px;
+        height: 48px;
+        margin-bottom: 8px;
+        object-fit: contain;
+        filter: drop-shadow(0 4px 6px rgba(220, 53, 69, 0.2));
+        transition: var(--transition);
+    }
+
+    .menu-item:hover img {
+        transform: scale(1.1);
+    }
+
+    .menu-item a {
+        color: #212529 !important;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 0.9rem;
+        display: block;
+    }
+
+    /* ===== LEVEL SECTION ===== */
+    .level-section {
+        margin: 2rem 0;
+    }
+
+    .level-section h3 {
+        font-size: 1.5rem;
+        font-weight: 700;
+        margin-bottom: 1.2rem;
+        color: var(--primary-dark);
+        position: relative;
+        padding-left: 15px;
+    }
+
+    .level-section h3::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 5px;
+        height: 30px;
+        background: var(--primary);
+        border-radius: 10px;
+    }
+
+    .level-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 12px;
+    }
+
+    .level-card {
+        background: linear-gradient(145deg, #ff6a4d, #e83e5a);
+        color: white;
+        padding: 12px 5px;
+        border-radius: 20px;
+        font-size: 1rem;
+        font-weight: 600;
+        text-align: center;
+        transition: var(--transition);
+        box-shadow: 0 6px 14px rgba(220, 53, 69, 0.3);
+        border: 1px solid rgba(255,255,255,0.2);
+        backdrop-filter: blur(4px);
+    }
+
+    .level-card:hover {
+        transform: scale(1.05);
+        box-shadow: 0 12px 24px rgba(220, 53, 69, 0.4);
+    }
+
+    /* ===== TASKS ===== */
+    .tasks {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+        margin-top: 1.5rem;
+    }
+
+    .task-card {
+        background: white;
+        border-radius: 24px;
+        overflow: hidden;
+        color: #212529;
+        transition: var(--transition);
+        box-shadow: var(--shadow-sm);
+        border: 1px solid rgba(0,0,0,0.03);
+    }
+
+    .task-card:hover {
+        transform: translateY(-8px);
+        box-shadow: var(--shadow-md);
+    }
+
+    .task-card img {
+        width: 100%;
+        height: 140px;
+        object-fit: cover;
+        transition: var(--transition);
+    }
+
+    .task-card:hover img {
+        transform: scale(1.05);
+    }
+
+    .task-footer {
+        background: #ffb300;
+        color: #1e1e2f;
+        display: flex;
+        justify-content: space-between;
+        padding: 12px 16px;
+        font-size: 1rem;
+        font-weight: 700;
+        border-top: 1px solid rgba(0,0,0,0.05);
+    }
+
+    .task-footer span:first-child {
+        background: rgba(0,0,0,0.1);
+        padding: 2px 12px;
+        border-radius: 30px;
+        font-size: 0.85rem;
+    }
+
+    .task-footer span:last-child {
+        color: #1e1e2f;
+        text-shadow: 0 1px 2px rgba(255,255,255,0.3);
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 576px) {
+        .banner {
+            height: 160px;
+        }
+        .menu {
+            gap: 8px;
+        }
+        .menu-item img {
+            width: 40px;
+            height: 40px;
+        }
+        .menu-item a {
+            font-size: 0.75rem;
+        }
+        .level-grid {
+            grid-template-columns: repeat(4, 1fr);
+            gap: 6px;
+        }
+        .level-card {
+            font-size: 0.8rem;
+            padding: 8px 2px;
+        }
+        .tasks {
+            gap: 12px;
+        }
+        .task-footer {
+            font-size: 0.85rem;
+            padding: 8px 12px;
+        }
+    }
+</style>
+
+<!-- BANNER -->
+<div class="banner">
+    <img src="{% static 'images/img1.png' %}">
+    <img src="{% static 'images/img2.jpeg' %}">
+    <img src="{% static 'images/img3.png' %}">
+</div>
+
+<!-- NOTICE -->
+<div class="notice">
+    <img src="{% static 'images/notice.png' %}">
+    <div class="notice-box">
+        <div class="notice-marquee">
+            <div class="notice-item">Congratulations to *****9635 for inviting subordinates to join LV1 and getting USDT reward.</div>
+            <div class="notice-item">🎉Congratulations to *****2211 for completing LV2 tasks and earning 500 USDT.</div> 
+            <div class="notice-item">🎉 Congratulations to *****8894 for upgrading to LV3 and earning 4500 USDT.</div>
+            <div class="notice-item">🎉 Congratulations to *****9635 for inviting subordinates to join LV1 and getting 8,000 USDT</div>
+            <div class="notice-item">🎉 Congratulations to *****8721 for upgrading to LV3 and earning 10,000 USDT</div>
+        </div>
+    </div>
+</div>
+
+<!-- MENU -->
+<div class="menu">
+    <div class="menu-item">
+        <a class="text-black text-decoration-none" href="{% url 'recharge' %}">
+            <img src="{% static 'images/recharge.png' %}">
+            Recharge
+        </a>
+    </div>
+    <div class="menu-item">
+        <a class="text-black text-decoration-none" href="{% url 'withdraw' %}">
+            <img src="{% static 'images/atm.png' %}">
+            Withdraw
+        </a>
+    </div>
+    <div class="menu-item">
+        <a class="text-black text-decoration-none" href="{% url 'withdraw_history' %}">
+            <img src="{% static 'images/withdrawal.png' %}">
+            Withdraw history
+        </a>
+    </div>
+    <div class="menu-item">
+        <a class="text-black text-decoration-none" href="{% url 'withdraw_history' %}">
+            <img src="{% static 'images/help.png' %}">
+            Help
+        </a>
+    </div>
+</div>
+
+<!-- LEVEL SECTION -->
+<div class="level-section">
+    <h3>
+        {% if current_language == "en" %}
+            Task Levels
+        {% else %}
+            Niveaux de tâches
+        {% endif %}
+    </h3>
+    <div class="level-grid">
+        <div class="level-card">Intern</div>
+        <div class="level-card">LV1</div>
+        <div class="level-card">LV2</div>
+        <div class="level-card">LV3</div>
+        <div class="level-card">LV4</div>
+        <div class="level-card">LV5</div>
+        <div class="level-card">LV6</div>
+        <div class="level-card">LV7</div>
+    </div>
+</div>
+
+<!-- TASKS -->
+<div class="tasks">
+    <div class="task-card">
+        <img src="{% static 'images/task1.jfif' %}">
+        <div class="task-footer">
+            <span>LV1</span>
+            <span>+200 FCFA</span>
+        </div>
+    </div>
+    <div class="task-card">
+        <img src="{% static 'images/task2.jfif' %}">
+        <div class="task-footer">
+            <span>LV2</span>
+            <span>+450 FCFA</span>
+        </div>
+    </div>
+    <div class="task-card">
+        <img src="{% static 'images/task3.jfif' %}">
+        <div class="task-footer">
+            <span>LV3</span>
+            <span>+900 FCFA</span>
+        </div>
+    </div>
+    <div class="task-card">
+        <img src="{% static 'images/task14.jfif' %}">
+        <div class="task-footer">
+            <span>LV4</span>
+            <span>+1500 FCFA</span>
+        </div>
+    </div>
+    <div class="task-card">
+        <img src="{% static 'images/task5.jfif' %}">
+        <div class="task-footer">
+            <span>LV5</span>
+            <span>+2000 FCFA</span>
+        </div>
+    </div>
+    <div class="task-card">
+        <img src="{% static 'images/task6.jfif' %}">
+        <div class="task-footer">
+            <span>LV6</span>
+            <span>+30000 FCFA</span>
+        </div>
+    </div>
+    <div class="task-card">
+        <img src="{% static 'images/task7.jfif' %}">
+        <div class="task-footer">
+            <span>LV7</span>
+            <span>+4500 FCFA</span>
+        </div>
+    </div>
+    <div class="task-card">
+        <img src="{% static 'images/task8.jfif' %}">
+        <div class="task-footer">
+            <span>LV8</span>
+            <span>+5000 FCFA</span>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

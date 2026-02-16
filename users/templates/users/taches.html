@@ -1,0 +1,314 @@
+{% extends "users/base.html" %}
+{% block title %}
+{% if current_language == "en" %}Task List{% else %}Liste des tâches{% endif %}
+{% endblock %}
+
+{% block content %}
+
+<style>
+    /* ===== VARIABLES (cohérence avec base.html) ===== */
+    :root {
+        --primary: #dc3545;
+        --primary-light: #f86473;
+        --primary-dark: #b02a37;
+        --bg-dark: #0f172a;
+        --bg-darker: #0b1120;
+        --text-light: #f1f5f9;
+        --text-muted: #94a3b8;
+        --accent-gold: #fbbf24;
+        --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.3);
+        --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.4);
+        --border-radius: 1rem;
+        --transition: all 0.3s ease;
+    }
+
+    /* ===== STATS ===== */
+    .stats {
+        display: flex;
+        justify-content: space-between;
+        padding: 1.5rem 2rem;
+        background: rgba(15, 23, 42, 0.7);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 30px;
+        margin: 1.5rem 0 2rem 0;
+        box-shadow: var(--shadow-md);
+    }
+
+    .stat {
+        text-align: center;
+        flex: 1;
+    }
+
+    .stat p {
+        font-size: 0.9rem;
+        opacity: 0.8;
+        margin-bottom: 0.5rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: var(--text-muted);
+    }
+
+    .stat h2 {
+        margin: 0;
+        font-size: 2.2rem;
+        font-weight: 800;
+        background: linear-gradient(135deg, #fff, var(--accent-gold));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        line-height: 1.2;
+        text-shadow: 0 2px 10px rgba(251, 191, 36, 0.3);
+    }
+
+    /* ===== GRID ===== */
+    .grid {
+        padding: 0.5rem 0;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.2rem;
+    }
+
+    /* ===== CARD ===== */
+    .card {
+        background: rgba(30, 41, 59, 0.8);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        border-radius: var(--border-radius);
+        overflow: hidden;
+        position: relative;
+        cursor: pointer;
+        transition: var(--transition);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        box-shadow: var(--shadow-sm);
+    }
+
+    .card:hover {
+        transform: translateY(-6px) scale(1.02);
+        box-shadow: var(--shadow-md);
+        border-color: rgba(220, 53, 69, 0.3);
+        background: rgba(40, 55, 80, 0.9);
+    }
+
+    .badge {
+        position: absolute;
+        top: 12px;
+        left: 12px;
+        background: linear-gradient(145deg, var(--primary), var(--primary-dark));
+        color: white;
+        padding: 6px 14px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        border-radius: 30px;
+        box-shadow: 0 4px 10px rgba(220, 53, 69, 0.4);
+        z-index: 2;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .bottom {
+        background: rgba(0, 0, 0, 0.5);
+        backdrop-filter: blur(4px);
+        padding: 1rem 1.2rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 120px; /* laisse de la place pour le badge, ajustable selon le contenu */
+        border-top: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .play {
+        width: 40px;
+        height: 40px;
+        border: 2px solid rgba(255, 255, 255, 0.8);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+        color: white;
+        transition: var(--transition);
+        background: rgba(220, 53, 69, 0.3);
+    }
+
+    .card:hover .play {
+        border-color: var(--primary);
+        background: var(--primary);
+        transform: scale(1.1);
+        box-shadow: 0 0 20px var(--primary);
+    }
+
+    .earn {
+        font-weight: 700;
+        color: var(--accent-gold);
+        font-size: 1rem;
+        background: rgba(0, 0, 0, 0.4);
+        padding: 6px 14px;
+        border-radius: 30px;
+        backdrop-filter: blur(2px);
+        border: 1px solid rgba(255, 215, 0, 0.3);
+    }
+
+    /* ===== POPUP ===== */
+    .popup {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.8);
+        backdrop-filter: blur(10px);
+        z-index: 99999;
+        justify-content: center;
+        align-items: center;
+        padding: 1rem;
+    }
+
+    .popup .box {
+        background: rgba(20, 30, 50, 0.95);
+        backdrop-filter: blur(12px);
+        padding: 2.5rem 2rem;
+        border-radius: 40px;
+        text-align: center;
+        max-width: 400px;
+        width: 90%;
+        color: white;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        animation: popup-fade 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .popup .box p {
+        font-size: 1.2rem;
+        line-height: 1.5;
+        margin-bottom: 2rem;
+        color: rgba(255, 255, 255, 0.9);
+    }
+
+    .popup .box button {
+        margin-top: 0.5rem;
+        background: linear-gradient(145deg, var(--primary), var(--primary-dark));
+        border: none;
+        padding: 12px 32px;
+        border-radius: 60px;
+        color: white;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: var(--transition);
+        box-shadow: 0 8px 20px rgba(220, 53, 69, 0.4);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .popup .box button:hover {
+        transform: scale(1.05);
+        background: linear-gradient(145deg, var(--primary-dark), var(--primary));
+        box-shadow: 0 12px 28px rgba(220, 53, 69, 0.6);
+    }
+
+    @keyframes popup-fade {
+        from {
+            opacity: 0;
+            transform: scale(0.9) translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: scale(1) translateY(0);
+        }
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 480px) {
+        .stats {
+            padding: 1rem;
+            margin-top: 0.5rem;
+        }
+        .stat h2 {
+            font-size: 1.8rem;
+        }
+        .grid {
+            gap: 0.8rem;
+        }
+        .bottom {
+            padding: 0.8rem;
+        }
+        .play {
+            width: 32px;
+            height: 32px;
+            font-size: 1rem;
+        }
+        .earn {
+            font-size: 0.8rem;
+            padding: 4px 10px;
+        }
+        .badge {
+            font-size: 0.65rem;
+            padding: 4px 10px;
+        }
+        .popup .box {
+            padding: 2rem 1.5rem;
+        }
+        .popup .box p {
+            font-size: 1rem;
+        }
+    }
+</style>
+
+<div class="stats" style="margin-top:100px;">
+    <div class="stat">
+        <p>{% if current_language == "en" %}Remaining tasks{% else %}Tâches restantes{% endif %}</p>
+        <h2>{{ tasks|length }}</h2>
+    </div>
+    <div class="stat">
+        <p>{% if current_language == "en" %}Withdraw balance{% else %}Solde retrait{% endif %}</p>
+        <h2>{{ user.withdraw_balance }} USDT</h2>
+    </div>
+</div>
+
+<div class="grid" style="padding-top:50px !important;">
+    {% for task in tasks %}
+    <div class="card" onclick="{% if task.status == 'inactive' %}location='{% url 'activate_task' task.number %}'{% else %}document.getElementById('popup-max').style.display='flex'{% endif %}">
+        <div class="badge">
+            {% if task.status == 'inactive' %}
+                {% if current_language == "en" %}Activate{% else %}Activer{% endif %} Pour : {{ task.cost }} USDT
+            {% elif task.status == 'active' %}
+                {% if current_language == "en" %}Active{% else %}Active{% endif %}
+            {% else %}
+                {% if current_language == "en" %}Completed{% else %}Terminée{% endif %}
+            {% endif %}
+        </div>
+        <div class="bottom">
+            <div class="play">▶</div>
+            <div class="earn">
+                {% if current_language == "en" %}Daily{% else %}Journalier{% endif %}: {{ task.reward_per_day }} USDT
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Popup max reward -->
+<div id="popup-max" class="popup">
+    <div class="box">
+        <p>{% if current_language == "en" %}You reached the max daily reward. Complete next task to continue.{% else %}Vous avez atteint le maximum de récompense journalière. Complétez la tâche suivante pour continuer.{% endif %}</p>
+        <button onclick="document.getElementById('popup-max').style.display='none'">{% if current_language == "en" %}Close{% else %}Fermer{% endif %}</button>
+    </div>
+</div>
+
+<!-- Popup solde insuffisant -->
+{% if insufficient_balance %}
+<div id="popup-balance" class="popup">
+    <div class="box">
+        <p>{% if current_language == "en" %}Your internship period is over. Please recharge to become an employee.{% else %}Votre période de stage est terminée. Veuillez recharger pour devenir employé.{% endif %}</p>
+        <button onclick="window.location.href='{% url 'recharge' %}'">{% if current_language == "en" %}Recharge Now{% else %}Recharger{% endif %}</button>
+    </div>
+</div>
+
+<script>
+document.getElementById('popup-balance').style.display = 'flex';
+</script>
+{% endif %}
+
+{% endblock %}

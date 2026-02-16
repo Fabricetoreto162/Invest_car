@@ -1,0 +1,117 @@
+{% extends "adminapp/base_admin.html" %}
+{% load static %}
+
+{% block content %}
+
+<div class="container-fluid">
+
+    <h2 class="mb-4">💸 Manage Withdrawals</h2>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-info">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+
+            <div class="table-responsive">
+
+                <table class="table table-bordered table-striped align-middle">
+
+                    <thead class="table-dark">
+                        <tr>
+                            <th>ID</th>
+                            <th>User</th>
+                            <th>Network</th>
+                            <th>Address</th>
+                            <th>Amount</th>
+                            <th>Fee</th>
+                            <th>Net</th>
+                            <th>Status</th>
+                            <th>Date</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for w in withdrawals %}
+
+                        <tr>
+
+                            <td>{{ w.id }}</td>
+
+                            <td>{{ w.user.phone }}</td>
+
+                            <td>{{ w.network }}</td>
+
+                            <td style="max-width:150px; word-break:break-all;">
+                                {{ w.address }}
+                            </td>
+
+                            <td>{{ w.amount }} USDT</td>
+
+                            <td>{{ w.fee }} USDT</td>
+
+                            <td>{{ w.net_amount }} USDT</td>
+
+                            <td>
+                                {% if w.status == "PENDING" %}
+                                    <span class="badge bg-warning text-dark">Pending</span>
+                                {% elif w.status == "COMPLETED" %}
+                                    <span class="badge bg-success">Completed</span>
+                                {% else %}
+                                    <span class="badge bg-danger">Rejected</span>
+                                {% endif %}
+                            </td>
+
+                            <td>{{ w.created_at|date:"Y-m-d H:i" }}</td>
+
+                            <td>
+
+                                {% if w.status == "PENDING" %}
+
+                                    <a href="{% url 'confirm_withdrawal' w.id %}"
+                                       class="btn btn-success btn-sm">
+                                        Confirm
+                                    </a>
+
+                                    <a href="{% url 'reject_withdrawal' w.id %}"
+                                       class="btn btn-danger btn-sm">
+                                        Reject
+                                    </a>
+
+                                {% else %}
+                                    —
+                                {% endif %}
+
+                            </td>
+
+                        </tr>
+
+                        {% empty %}
+
+                        <tr>
+                            <td colspan="10" class="text-center">
+                                No withdrawals found
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

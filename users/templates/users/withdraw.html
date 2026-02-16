@@ -1,0 +1,269 @@
+{% extends "users/base.html" %}
+
+{% block title %}
+{% if current_language == "en" %}Withdraw{% else %}Retrait{% endif %}
+{% endblock %}
+
+{% block content %}
+
+<style>
+    /* ===== VARIABLES (cohérence avec base.html) ===== */
+    :root {
+        --primary: #dc3545; /* conservé pour les boutons, mais le texte sera blanc */
+        --primary-dark: #b02a37;
+        --bg-dark: #0f172a;
+        --text-light: #ffffff;
+        --text-muted: #cccccc;
+        --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.3);
+        --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.4);
+        --border-radius: 1rem;
+        --transition: all 0.3s ease;
+    }
+
+    /* ===== STYLES GÉNÉRAUX ===== */
+    .container {
+        max-width: 560px;
+        padding-top: 70px !important;
+        color: var(--text-light);
+    }
+
+    /* ===== TITRE ===== */
+    h4 {
+        font-weight: 800;
+        font-size: 2rem;
+        color: white;
+        margin-bottom: 1.5rem;
+        text-shadow: 0 2px 5px rgba(0,0,0,0.5);
+    }
+
+    /* ===== ALERTE SOLDE ===== */
+    .alert-info {
+        background: rgba(30, 41, 59, 0.8);
+        backdrop-filter: blur(8px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 60px;
+        color: var(--text-light);
+        font-size: 1.1rem;
+        padding: 1rem 1.5rem;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .alert-info strong {
+        color: white;
+        font-weight: 700;
+    }
+
+    /* ===== MESSAGES ===== */
+    .alert {
+        background: rgba(220, 53, 69, 0.2);
+        backdrop-filter: blur(8px);
+        border: 1px solid rgba(220, 53, 69, 0.4);
+        color: white;
+        border-radius: 60px;
+        padding: 1rem;
+        font-weight: 500;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .alert-success {
+        background: rgba(25, 135, 84, 0.2);
+        border-color: rgba(25, 135, 84, 0.4);
+    }
+
+    /* ===== FORMULAIRE ===== */
+    label {
+        color: var(--text-muted);
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        font-size: 0.85rem;
+        margin-bottom: 0.5rem;
+        display: block;
+    }
+
+    .form-control, select.form-control {
+        background: rgba(0, 0, 0, 0.5);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        border-radius: 30px;
+        color: white;
+        padding: 0.8rem 1.2rem;
+        transition: var(--transition);
+    }
+
+    .form-control:focus, select.form-control:focus {
+        background: rgba(0, 0, 0, 0.7);
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(220, 53, 69, 0.3);
+        color: white;
+        outline: none;
+    }
+
+    .form-control::placeholder {
+        color: rgba(255, 255, 255, 0.5);
+    }
+
+    /* ===== BOUTONS DE MONTANT ===== */
+    .amount-btn {
+        background: rgba(30, 41, 59, 0.8);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        color: white;
+        border-radius: 30px;
+        padding: 0.6rem 0;
+        font-weight: 600;
+        transition: var(--transition);
+    }
+
+    .amount-btn:hover {
+        background: var(--primary);
+        border-color: var(--primary);
+        color: white;
+        transform: translateY(-2px);
+    }
+
+    .btn-outline-primary:focus, .btn-outline-primary:active {
+        background: var(--primary-dark) !important;
+        border-color: var(--primary-dark) !important;
+        color: white !important;
+    }
+
+    /* ===== BOUTON DE SOUMISSION ===== */
+    .btn-success {
+        background: linear-gradient(145deg, var(--primary), var(--primary-dark));
+        border: none;
+        color: white;
+        font-weight: 700;
+        padding: 1rem;
+        border-radius: 60px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        box-shadow: 0 8px 20px rgba(220, 53, 69, 0.5);
+        transition: var(--transition);
+        margin-top: 1rem;
+    }
+
+    .btn-success:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 28px rgba(220, 53, 69, 0.7);
+        background: linear-gradient(145deg, var(--primary-dark), var(--primary));
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 576px) {
+        h4 {
+            font-size: 1.6rem;
+        }
+        .amount-btn {
+            font-size: 0.9rem;
+        }
+    }
+</style>
+
+<div class="container mt-4">
+
+    <h4 class="mb-3 ">
+        {% if current_language == "en" %}
+        Withdraw USDT
+        {% else %}
+        Retirer USDT
+        {% endif %}
+    </h4>
+
+    <!-- SOLDE -->
+    <div class="alert alert-info ">
+        {% if current_language == "en" %}
+        Available Balance:
+        {% else %}
+        Solde disponible :
+        {% endif %}
+        <strong class="">{{ user.withdraw_balance }} USDT</strong>
+    </div>
+
+    <!-- MESSAGES -->
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <form method="post">
+        {% csrf_token %}
+
+        <!-- NETWORK -->
+        <div class="mb-3 ">
+            <label class="">
+                {% if current_language == "en" %}
+                Network
+                {% else %}
+                Réseau
+                {% endif %}
+            </label>
+            <select name="wallet" class="form-control" required>
+                <option value="TRC20">USDT TRC20</option>
+
+            </select>
+        </div>
+
+        <!-- ADDRESS -->
+        <div class="mb-3">
+            <label class="">
+                {% if current_language == "en" %}
+                Wallet Address
+                {% else %}
+                Adresse Wallet
+                {% endif %}
+            </label>
+            <input type="text" name="address" class="form-control" required>
+        </div>
+
+        <!-- AMOUNT BUTTONS -->
+        <div class="mb-3">
+           <label class="">Amount</label>
+
+            <div class="row g-2 mb-2">
+                {% for val in amount_buttons %}
+                <div class="col-3">
+                    <button type="button" class="btn btn-outline-primary w-100 amount-btn" data-amount="{{ val }}">
+                        {{ val }}
+                    </button>
+                </div>
+                {% endfor %}
+            </div>
+
+            <input type="number" step="0.01" name="amount" id="amountInput" class="form-control" required>
+        </div>
+
+        <!-- PASSWORD -->
+        <div class="mb-3">
+            <label class="">
+                {% if current_language == "en" %}
+                Security Password
+                {% else %}
+                Mot de passe sécurité
+                {% endif %}
+            </label>
+            <input type="password" name="password" class="form-control" required>
+        </div>
+
+        <button class="btn btn-success w-100">
+            {% if current_language == "en" %}
+            Submit Withdrawal
+            {% else %}
+            Soumettre le retrait
+            {% endif %}
+        </button>
+
+    </form>
+
+</div>
+
+<script>
+document.querySelectorAll(".amount-btn").forEach(btn => {
+    btn.addEventListener("click", function() {
+        document.getElementById("amountInput").value = this.dataset.amount;
+    });
+});
+</script>
+
+{% endblock %}

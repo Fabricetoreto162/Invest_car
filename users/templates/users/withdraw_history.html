@@ -1,0 +1,233 @@
+{% extends "users/base.html" %}
+
+{% block title %}
+{% if current_language == "en" %}
+Withdrawal History
+{% else %}
+Historique des retraits
+{% endif %}
+{% endblock %}
+
+{% block content %}
+
+<style>
+    /* ===== STYLES PERSONNALISÉS ===== */
+    :root {
+        --primary: #dc3545;
+        --bg-dark: #0f172a;
+        --text-light: #f1f5f9;
+        --text-muted: #94a3b8;
+        --border-color: rgba(255, 255, 255, 0.1);
+    }
+
+    .container {
+        max-width: 1200px;
+        padding-top: 70px !important;
+        color: var(--text-light);
+    }
+
+    /* Titre principal en noir */
+    h4 {
+        color: #000000 !important;
+        background: rgba(255, 255, 255, 0.8);
+        backdrop-filter: blur(4px);
+        display: inline-block;
+        padding: 0.5rem 2rem;
+        border-radius: 40px;
+        font-weight: 700;
+        font-size: 1.8rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        border: 1px solid rgba(0,0,0,0.1);
+    }
+
+    /* Table */
+    .table-responsive {
+        background: rgba(15, 23, 42, 0.6);
+        backdrop-filter: blur(8px);
+        border-radius: 20px;
+        padding: 1rem;
+        border: 1px solid var(--border-color);
+    }
+
+    .table {
+        color: var(--text-light);
+        margin-bottom: 0;
+        border-collapse: separate;
+        border-spacing: 0 4px;
+    }
+
+    .table thead th {
+        background: #1e293b;
+        color: white;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        font-size: 0.85rem;
+        border: none;
+        padding: 1rem;
+        white-space: nowrap;
+    }
+
+    .table tbody tr {
+        background: rgba(30, 41, 59, 0.7);
+        transition: all 0.2s;
+    }
+
+    .table tbody tr:hover {
+        background: rgba(40, 55, 80, 0.9);
+        transform: scale(1.01);
+    }
+
+    .table td {
+        padding: 1rem;
+        border: none;
+        color: var(--text-light);
+        vertical-align: middle;
+    }
+
+    /* Badges */
+    .badge {
+        padding: 0.5rem 1rem;
+        font-weight: 600;
+        border-radius: 30px;
+        font-size: 0.85rem;
+    }
+
+    .badge.bg-warning {
+        background: #fbbf24 !important;
+        color: #0f172a !important;
+    }
+
+    .badge.bg-success {
+        background: #10b981 !important;
+        color: white !important;
+    }
+
+    .badge.bg-danger {
+        background: #ef4444 !important;
+        color: white !important;
+    }
+
+    /* Alerte "aucun retrait" */
+    .alert-info {
+        background: rgba(30, 41, 59, 0.8);
+        backdrop-filter: blur(8px);
+        border: 1px solid var(--border-color);
+        color: white;
+        border-radius: 60px;
+        padding: 1.5rem;
+        text-align: center;
+        font-size: 1.1rem;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        h4 {
+            font-size: 1.4rem;
+            padding: 0.4rem 1.2rem;
+        }
+        .table td, .table th {
+            padding: 0.75rem;
+            font-size: 0.9rem;
+        }
+    }
+</style>
+
+<div class="container mt-4">
+
+    <h4 class="mb-3">
+        {% if current_language == "en" %}
+        Withdrawal History
+        {% else %}
+        Historique des retraits
+        {% endif %}
+    </h4>
+
+    {% if withdrawals %}
+
+    <div class="table-responsive">
+        <table class="table">
+
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>
+                        {% if current_language == "en" %}Amount{% else %}Montant{% endif %}
+                    </th>
+                    <th>Fee</th>
+                    <th>Net</th>
+                    <th>
+                        {% if current_language == "en" %}Network{% else %}Réseau{% endif %}
+                    </th>
+                    <th>
+                        {% if current_language == "en" %}Status{% else %}Statut{% endif %}
+                    </th>
+                    <th>
+                        {% if current_language == "en" %}Date{% else %}Date{% endif %}
+                    </th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for w in withdrawals %}
+                <tr>
+                    <td>#{{ w.id }}</td>
+                    <td>{{ w.amount }} USDT</td>
+                    <td>{{ w.fee }}</td>
+                    <td>{{ w.net_amount }}</td>
+                    <td>{{ w.network }}</td>
+
+                    <td>
+                        {% if w.status == "PENDING" %}
+                            <span class="badge bg-warning text-dark">
+                                {% if current_language == "en" %}
+                                Pending
+                                {% else %}
+                                En attente
+                                {% endif %}
+                            </span>
+
+                        {% elif w.status == "COMPLETED" %}
+                            <span class="badge bg-success">
+                                {% if current_language == "en" %}
+                                Completed
+                                {% else %}
+                                Complété
+                                {% endif %}
+                            </span>
+
+                        {% elif w.status == "REJECTED" %}
+                            <span class="badge bg-danger">
+                                {% if current_language == "en" %}
+                                Rejected
+                                {% else %}
+                                Refusé
+                                {% endif %}
+                            </span>
+                        {% endif %}
+                    </td>
+
+                    <td>{{ w.created_at|date:"Y-m-d H:i" }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+
+        </table>
+    </div>
+
+    {% else %}
+
+        <div class="alert alert-info">
+            {% if current_language == "en" %}
+            No withdrawals yet
+            {% else %}
+            Aucun retrait pour le moment
+            {% endif %}
+        </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

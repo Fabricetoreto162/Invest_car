@@ -1,0 +1,286 @@
+{% extends "users/base.html" %}
+
+{% block title %}
+{% if current_language == "en" %}Dashboard{% else %}Tableau de bord{% endif %}
+{% endblock %}
+
+{% block content %}
+
+<style>
+    /* ===== VARIABLES ===== */
+    :root {
+        --primary: #dc3545;
+        --primary-light: #f86473;
+        --primary-dark: #b02a37;
+        --bg-dark: #0f172a;
+        --bg-darker: #0b1120;
+        --text-light: #f1f5f9;
+        --text-muted: #94a3b8;
+        --accent-gold: #fbbf24;
+        --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.3);
+        --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.4);
+        --border-radius: 1rem;
+        --transition: all 0.3s ease;
+    }
+
+    /* ===== CONTENEUR PRINCIPAL ===== */
+    .container {
+        max-width: 420px;
+        margin: auto;
+        color: var(--text-light);
+        padding-top: 60px; /* pour compenser le header fixe */
+    }
+
+    /* ===== EN-TÊTE UTILISATEUR ===== */
+    .top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 26px;
+    }
+
+    .user {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .avatar {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 2px solid var(--primary);
+        box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.1);
+    }
+
+    .phone {
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: white;
+        background: rgba(255, 255, 255, 0.1);
+        padding: 0.4rem 1rem;
+        border-radius: 40px;
+        backdrop-filter: blur(4px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    /* ===== CARTE SOLDE ===== */
+    .card {
+        background: linear-gradient(145deg, #2a3a5a, #1e2b40);
+        border-radius: 24px;
+        padding: 1.5rem;
+        margin-bottom: 1.8rem;
+        display: flex;
+        justify-content: space-between;
+        box-shadow: var(--shadow-md);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(8px);
+    }
+
+    .card > div:first-child .label,
+    .card > div:last-child .label {
+        font-size: 0.85rem;
+        opacity: ;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 0.25rem;
+        color:white;
+    }
+
+    .card > div:first-child .value,
+    .card > div:last-child .value {
+        font-size: 1.8rem;
+        font-weight: 800;
+        color: white;
+        text-shadow: 0 2px 5px rgba(0,0,0,0.5);
+    }
+
+    .card > div:first-child .value {
+        background: linear-gradient(135deg, #fff, var(--accent-gold));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .card > div:last-child .value {
+        color: var(--accent-gold);
+    }
+
+    /* ===== GRILLE 2 COLONNES ===== */
+    .grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 15px;
+        margin-bottom: 20px;
+    }
+
+    /* ===== BOÎTES STATISTIQUES ===== */
+    .box {
+        background: rgba(30, 41, 59, 0.7);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        border-radius: 20px;
+        padding: 1.2rem 1rem;
+        text-align: center;
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        box-shadow: var(--shadow-sm);
+        transition: var(--transition);
+    }
+
+    .box:hover {
+        transform: translateY(-4px);
+        border-color: rgba(220, 53, 69, 0.3);
+        background: rgba(40, 55, 80, 0.8);
+    }
+
+    .box-title {
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 8px;
+        color:white;
+    }
+
+    .box-value {
+        font-size: 1.4rem;
+        font-weight: 700;
+        color: white;
+        line-height: 1.2;
+    }
+
+    /* ===== GRILLE 3 COLONNES ===== */
+    .row-3 {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+        margin-top: 0.5rem;
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 400px) {
+        .container {
+            padding-top: 70px;
+        }
+        .phone {
+            font-size: 1rem;
+            padding: 0.3rem 0.8rem;
+        }
+        .card > div:first-child .value,
+        .card > div:last-child .value {
+            font-size: 1.4rem;
+        }
+        .box-value {
+            font-size: 1.1rem;
+        }
+        .box-title {
+            font-size: 0.7rem;
+        }
+    }
+</style>
+
+<div class="container">
+
+    <!-- USER -->
+    <div class="top">
+        <div class="user">
+            <img src="https://cdn-icons-png.flaticon.com/512/847/847969.png" class="avatar">
+            <div class="phone text-black">{{ user.phone }}</div>
+        </div>
+    </div>
+
+    <!-- BALANCE CARD -->
+    <div class="card">
+        <div>
+            <div class="label ">
+                {% if current_language == "en" %}
+                Main Balance
+                {% else %}
+                Solde principal
+                {% endif %}
+            </div>
+            <div class="value" >{{ user.main_balance }} USDT</div>
+        </div>
+
+        <div>
+            <div class="label">
+                {% if current_language == "en" %}
+                Withdraw Balance
+                {% else %}
+                Solde retrait
+                {% endif %}
+            </div>
+            <div class="value">{{ user.withdraw_balance }} USDT</div>
+        </div>
+    </div>
+
+    <!-- GRID STATS -->
+    <div class="grid">
+
+        <div class="box">
+            <div class="box-title ">
+                {% if current_language == "en" %}
+                Task Level
+                {% else %}
+                Niveau tâche
+                {% endif %}
+            </div>
+            <div class="box-value">{{ user.task_level }}</div>
+        </div>
+
+        <div class="box">
+            <div class="box-title">
+                {% if current_language == "en" %}
+                Rewards Received
+                {% else %}
+                Récompenses reçues
+                {% endif %}
+            </div>
+            <div class="box-value">{{ user.reward_count }}</div>
+        </div>
+
+    </div>
+
+    <!-- TOTALS -->
+    <div class="row-3">
+
+        <div class="box">
+            <div class="box-title">
+                {% if current_language == "en" %}
+                Total Revenue
+                {% else %}
+                Revenus totaux
+                {% endif %}
+            </div>
+            <div class="box-value">{{ user.total_revenue }} USDT</div>
+        </div>
+
+        <div class="box">
+            <div class="box-title">
+                {% if current_language == "en" %}
+                Commission
+                {% else %}
+                Commission
+                {% endif %}
+            </div>
+            <div class="box-value">{{ user.total_commission }} USDT</div>
+        </div>
+
+        <div class="box">
+            <div class="box-title">
+                {% if current_language == "en" %}
+                Identity
+                {% else %}
+                Identité
+                {% endif %}
+            </div>
+            <div class="box-value">{{ user.identity }}</div>
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

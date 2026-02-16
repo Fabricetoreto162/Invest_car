@@ -1,0 +1,86 @@
+{% extends "adminapp/base_admin.html" %}
+{% load static %}
+
+{% block content %}
+
+<div class="container-fluid">
+
+    <h2 class="mb-4">📋 Manage Tasks</h2>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-info">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+
+            <div class="table-responsive">
+
+                <table class="table table-bordered table-striped align-middle">
+
+                    <thead class="table-dark">
+                        <tr>
+                            <th>ID</th>
+                            <th>User Phone</th>
+                            <th>Task Level</th>
+                            <th>Task Start Date</th>
+                            <th>Last Reward Date</th>
+                            <th>Rewards Count</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for u in users %}
+
+                        <tr>
+                            <td>{{ u.id }}</td>
+                            <td>{{ u.phone }}</td>
+                            <td>{{ u.task_level }}</td>
+                            <td>
+                                {% if u.task_start_date %}
+                                    {{ u.task_start_date|date:"Y-m-d H:i" }}
+                                {% else %}
+                                    N/A
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if u.last_reward_date %}
+                                    {{ u.last_reward_date|date:"Y-m-d H:i" }}
+                                {% else %}
+                                    N/A
+                                {% endif %}
+                            </td>
+                            <td>{{ u.reward_count }}</td>
+                            <td>
+                                <a href="{% url 'force_reward' u.id %}" 
+                                   class="btn btn-sm btn-success">
+                                   Force Reward
+                                </a>
+                            </td>
+                        </tr>
+
+                        {% empty %}
+                        <tr>
+                            <td colspan="7" class="text-center">
+                                No users with active tasks
+                            </td>
+                        </tr>
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

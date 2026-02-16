@@ -1,0 +1,137 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Admin Panel</title>
+
+<!-- Bootstrap -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<!-- Icons -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+
+<style>
+
+body{
+    background:#f4f6f9;
+}
+
+/* SIDEBAR */
+
+.sidebar{
+    width:240px;
+    height:100vh;
+    position:fixed;
+    background:#0b1a2b;
+    color:#fff;
+    padding-top:20px;
+}
+
+.sidebar h4{
+    text-align:center;
+    margin-bottom:30px;
+}
+
+.sidebar a{
+    display:block;
+    padding:12px 20px;
+    color:#cfd8dc;
+    text-decoration:none;
+    transition:0.2s;
+}
+
+.sidebar a:hover{
+    background:#102a44;
+    color:#fff;
+}
+
+.sidebar a.active{
+    background:#0077cc;
+    color:#fff;
+}
+
+/* MAIN */
+
+.main{
+    margin-left:240px;
+    padding:20px;
+}
+
+/* TOPBAR */
+
+.topbar{
+    background:#fff;
+    border-radius:10px;
+    padding:12px 20px;
+    margin-bottom:20px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    box-shadow:0 2px 6px rgba(0,0,0,0.05);
+}
+
+</style>
+
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+
+<div class="sidebar">
+
+    <h4>⚙ Admin Panel</h4>
+
+    <a href="{% url 'admin_dashboard' %}">
+        <i class="bi bi-speedometer2"></i> Dashboard
+    </a>
+
+    <a href="{% url 'manage_users' %}">
+        <i class="bi bi-people"></i> Users
+    </a>
+
+    <a href="{% url 'manage_deposits' %}">
+        <i class="bi bi-wallet2"></i> Deposits
+    </a>
+
+    <a href="{% url 'manage_withdrawals' %}">
+        <i class="bi bi-cash-stack"></i> Withdrawals
+    </a>
+
+    <a href="{% url 'manage_tasks' %}">
+        <i class="bi bi-list-check"></i> Tasks
+    </a>
+
+
+    <hr class="text-light">
+
+    <a href="{% url 'admin_logout' %}">
+        <i class="bi bi-box-arrow-right"></i> Logout
+    </a>
+
+</div>
+
+
+<!-- MAIN -->
+
+<div class="main">
+
+    <div class="topbar">
+        <h5 class="mb-0">Admin Dashboard</h5>
+        <span class="text-muted">Welcome Admin</span>
+    </div>
+
+    {% block content %}
+    {% endblock %}
+
+</div>
+
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

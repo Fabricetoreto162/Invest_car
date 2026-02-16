@@ -1,0 +1,420 @@
+{% extends "users/base.html" %} 
+{% load static %}
+
+{% block title %}
+{% if current_language == "en" %}USDT Deposit{% else %}Recharge USDT{% endif %}
+{% endblock %}
+
+{% block content %}
+
+<style>
+    /* ===== VARIABLES ===== */
+    :root {
+        --primary: #dc3545;
+        --primary-light: #f86473;
+        --primary-dark: #b02a37;
+        --bg-dark: #0f172a;
+        --bg-darker: #0b1120;
+        --text-light: #f1f5f9;
+        --text-muted: #94a3b8;
+        --accent-gold: #fbbf24;
+        --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.3);
+        --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.4);
+        --border-radius: 1.5rem;
+        --transition: all 0.3s ease;
+    }
+
+    /* ===== BOUTON RETOUR ===== */
+    .container a[href*="recharge"] {
+        background: rgba(0, 0, 0, 0.6) !important;
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        border: 1px solid var(--accent-gold) !important;
+        color: var(--accent-gold) !important;
+        font-weight: 700;
+        padding: 0.6rem 1.5rem !important;
+        border-radius: 40px !important;
+        transition: var(--transition);
+        box-shadow: var(--shadow-sm);
+        text-decoration: none;
+        font-size: 0.95rem;
+    }
+
+    .container a[href*="recharge"]:hover {
+        background: var(--primary) !important;
+        color: white !important;
+        border-color: var(--primary) !important;
+        transform: translateX(-4px);
+    }
+
+    /* ===== ALERTS ===== */
+    .alert {
+        background: rgba(220, 53, 69, 0.2);
+        backdrop-filter: blur(8px);
+        border: 1px solid rgba(220, 53, 69, 0.4);
+        color: white;
+        border-radius: 60px;
+        padding: 1rem;
+        font-weight: 500;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .alert-success {
+        background: rgba(25, 135, 84, 0.2);
+        border-color: rgba(25, 135, 84, 0.4);
+    }
+
+    /* ===== TITRE ===== */
+    .text-center h4 {
+        font-weight: 800;
+        font-size: 2rem;
+        background: linear-gradient(135deg, #ffffff, var(--accent-gold));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 0.5rem;
+        text-shadow: 0 2px 10px rgba(251, 191, 36, 0.3);
+    }
+
+    .text-center p.text-muted {
+        color: var(--text-muted) !important;
+        font-size: 0.95rem;
+        font-weight: 400;
+    }
+
+    /* ===== CARTE PRINCIPALE ===== */
+    .card.border-0.shadow.rounded-4 {
+        background: rgba(30, 41, 59, 0.8);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.1) !important;
+        border-radius: var(--border-radius) !important;
+        box-shadow: var(--shadow-md) !important;
+    }
+
+    /* ===== QR CODE ===== */
+    #qrcode {
+        background: white !important;
+        padding: 12px !important;
+        border-radius: 24px !important;
+        box-shadow: var(--shadow-md);
+        display: inline-block;
+        margin: 0 auto;
+        transition: var(--transition);
+    }
+
+    #qrcode:hover {
+        transform: scale(1.05);
+        box-shadow: 0 12px 28px rgba(0,0,0,0.5);
+    }
+
+    /* ===== ICONE COIN ===== */
+    .d-flex.justify-content-center img[width="42"] {
+        width: 48px !important;
+        height: 48px !important;
+        object-fit: cover;
+        border-radius: 16px !important;
+        box-shadow: var(--shadow-sm);
+        border: 2px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .d-flex.justify-content-center h5 {
+        font-weight: 700;
+        color: white;
+        font-size: 1.4rem;
+        background: linear-gradient(135deg, #fff, var(--accent-gold));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    /* ===== ADRESSE ===== */
+    label.text-muted.small {
+        color: var(--text-muted) !important;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+        display: block;
+    }
+
+    .input-group {
+        border-radius: 60px;
+        overflow: hidden;
+        box-shadow: var(--shadow-sm);
+    }
+
+    #addrText {
+        background: rgba(0, 0, 0, 0.5);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        color: white;
+        font-weight: 500;
+        font-size: 0.9rem;
+        padding: 0.8rem 1rem;
+    }
+
+    #addrText:focus {
+        outline: none;
+        border-color: var(--primary);
+    }
+
+    .input-group button.btn-warning {
+        background: var(--accent-gold);
+        border: none;
+        color: #0f172a;
+        font-weight: 700;
+        padding: 0 2rem;
+        transition: var(--transition);
+        border-radius: 0 60px 60px 0;
+    }
+
+    .input-group button.btn-warning:hover {
+        background: var(--primary);
+        color: white;
+    }
+
+    /* ===== FORMULAIRE ===== */
+    .form-label {
+        color: white;
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+        font-size: 0.95rem;
+    }
+
+    .form-control {
+        background: rgba(0, 0, 0, 0.5);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        border-radius: 30px !important;
+        color: white;
+        padding: 0.8rem 1.2rem;
+    }
+
+    .form-control:focus {
+        background: rgba(0, 0, 0, 0.7);
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(220, 53, 69, 0.3);
+        color: white;
+    }
+
+    .form-control::placeholder {
+        color: rgba(255, 255, 255, 0.5);
+    }
+
+    input[type="file"].form-control {
+        padding: 0.6rem 1.2rem;
+    }
+
+    input[type="file"]::file-selector-button {
+        background: var(--primary);
+        border: none;
+        color: white;
+        padding: 0.4rem 1.2rem;
+        border-radius: 30px;
+        margin-right: 1rem;
+        transition: var(--transition);
+    }
+
+    input[type="file"]::file-selector-button:hover {
+        background: var(--primary-dark);
+    }
+
+    /* ===== BOUTON SUBMIT ===== */
+    .btn-warning.fw-bold.w-100 {
+        background: linear-gradient(145deg, var(--primary), var(--primary-dark));
+        border: none;
+        color: white;
+        font-weight: 700;
+        padding: 1rem;
+        border-radius: 60px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        box-shadow: 0 8px 20px rgba(220, 53, 69, 0.5);
+        transition: var(--transition);
+        margin-top: 1rem;
+    }
+
+    .btn-warning.fw-bold.w-100:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 28px rgba(220, 53, 69, 0.7);
+    }
+
+    /* ===== POPUP COPIE ===== */
+    .copy-popup {
+        position: fixed;
+        bottom: 120px;
+        right: 20px;
+        background: rgba(25, 135, 84, 0.95);
+        backdrop-filter: blur(8px);
+        color: white;
+        padding: 12px 24px;
+        border-radius: 60px;
+        font-size: 1rem;
+        font-weight: 600;
+        box-shadow: var(--shadow-md);
+        opacity: 0;
+        transform: translateY(-10px);
+        transition: var(--transition);
+        z-index: 9999;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .copy-popup.show {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    /* ===== REMINDER ===== */
+    .reminder {
+        margin-top: 2.5rem;
+        padding: 1.8rem;
+        background: rgba(255, 193, 7, 0.1);
+        backdrop-filter: blur(8px);
+        border: 1px solid rgba(255, 193, 7, 0.3);
+        border-radius: 30px;
+        color: white;
+        box-shadow: var(--shadow-sm);
+        
+    }
+
+    .reminder h4 {
+        color: var(--accent-gold);
+        font-weight: 700;
+        margin-bottom: 1.2rem;
+        font-size: 1.3rem;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .reminder ol {
+        padding-left: 1.5rem;
+        margin: 0;
+        color: rgba(255, 255, 255, 0.95);
+    }
+
+    .reminder li {
+        margin-bottom: 0.8rem;
+        line-height: 1.5;
+        font-size: 0.95rem;
+        color:black;
+    }
+
+    .reminder li::marker {
+        color: var(--accent-gold);
+        font-weight: bold;
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 576px) {
+        .text-center h4 {
+            font-size: 1.6rem;
+        }
+        #qrcode img {
+            width: 140px !important;
+            height: 140px !important;
+        }
+    }
+</style>
+
+<div class="container py-4" style="max-width:520px;">
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert {% if message.tags %}alert-{{ message.tags }}{% else %}alert-success{% endif %} text-center">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="d-flex justify-content-between align-items-center mb-4" style="padding-top:50px;">
+        <a class="text-decoration-none small text-warning bg-dark p-2 rounded-2" href="{% url 'recharge' %}">
+            &#10094; {% if current_language == "en" %}Back{% else %}Retour{% endif %}
+        </a>
+    </div>
+
+    <div class="text-center mb-4">
+        <h4 class="fw-bold text-warning">{% if current_language == "en" %}USDT TRC20 Deposit{% else %}Dépôt USDT TRC20{% endif %}</h4>
+        <p class="text-muted small">
+            {% if current_language == "en" %}Send only USDT via TRC20 network{% else %}Envoyez uniquement USDT via le réseau TRC20{% endif %}
+        </p>
+    </div>
+
+    <div class="card border-0 shadow rounded-4 p-4 text-center">
+
+        <!-- QR Code -->
+        <div class="mb-3">
+            <div id="qrcode" class="p-2 bg-white rounded-3 d-inline-block shadow-sm"></div>
+        </div>
+
+        <!-- Coin -->
+        <div class="d-flex justify-content-center align-items-center gap-2 mb-3">
+            <img src="{% static 'images/USDTtrc20.jfif' %}" width="42" class="rounded-3 shadow-sm">
+            <h5 class="fw-bold m-0">USDT TRC20</h5>
+        </div>
+
+        <!-- Address -->
+        <label class="text-muted small">
+            {% if current_language == "en" %}Deposit Address{% else %}Adresse de dépôt{% endif %}
+        </label>
+        <div class="input-group mb-3">
+            <input type="text" id="addrText" class="form-control text-center fw-semibold" value="{{ address }}" readonly>
+            <button type="button" class="btn btn-warning fw-bold" onclick="copyAddr()">
+                {% if current_language == "en" %}Copy{% else %}Copier{% endif %}
+            </button>
+        </div>
+
+        <!-- Deposit Form -->
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+            <input type="hidden" name="coin" value="USDT TRC20">
+            <input type="hidden" name="address" value="{{ address }}">
+
+            <div class="mb-3 text-start">
+                <label class="form-label fw-semibold">
+                    {% if current_language == "en" %}Amount (USDT){% else %}Montant (USDT){% endif %}
+                </label>
+                <input type="number" step="0.01" name="amount" class="form-control rounded-3" placeholder="{% if current_language == 'en' %}Enter amount{% else %}Entrez le montant{% endif %}" required>
+            </div>
+
+            <div class="mb-3 text-start">
+                <label class="form-label fw-semibold">
+                    {% if current_language == "en" %}Transaction Screenshot{% else %}Capture de transaction{% endif %}
+                </label>
+                <input type="file" name="txScreenshot" class="form-control rounded-3" accept="image/*" required>
+            </div>
+
+            <button type="submit" class="btn btn-warning fw-bold w-100">
+                {% if current_language == "en" %}Submit Deposit{% else %}Envoyer le dépôt{% endif %}
+            </button>
+        </form>
+
+        <div id="copyPopup" class="copy-popup">✅ {% if current_language == "en" %}Copied successfully{% else %}Copié avec succès{% endif %}</div>
+    </div>
+
+    <!-- Reminder -->
+    <div class="reminder">
+        <h4>⚠ {% if current_language == "en" %}Warm reminder{% else %}Rappel{% endif %}</h4>
+        <ol>
+            <li>{% if current_language == "en" %}Copy the above address or scan the QR code and choose correct network{% else %}Copiez l'adresse ci-dessus ou scannez le QR code et choisissez le réseau correct{% endif %}</li>
+            <li>{% if current_language == "en" %}Please do not recharge other non-matching assets.{% else %}Veuillez ne pas recharger d'autres actifs non correspondants.{% endif %}</li>
+            <li>{% if current_language == "en" %}A single recharge must meet minimum requirements.{% else %}Chaque dépôt doit respecter le minimum requis.{% endif %}</li>
+            <li>{% if current_language == "en" %}If not arrived long time, refresh page or contact service.{% else %}Si le dépôt n'arrive pas, actualisez la page ou contactez le support.{% endif %}</li>
+        </ol>
+    </div>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+const address = "{{ address }}";
+new QRCode(document.getElementById("qrcode"), { text: address, width: 170, height: 170 });
+
+function copyAddr() {
+    navigator.clipboard.writeText(address);
+    const popup = document.getElementById("copyPopup");
+    popup.classList.add("show");
+    setTimeout(() => popup.classList.remove("show"), 1500);
+}
+</script>
+
+{% endblock %}

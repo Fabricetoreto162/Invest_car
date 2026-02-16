@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login</title>
+    <!-- Font Awesome pour les icônes œil -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #111;
+            color: #fff;
+        }
+        .auth-container {
+            max-width: 400px;
+            margin: 80px auto;
+            padding: 25px;
+            background: #1a1a1a;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(255, 69, 0, 0.2);
+        }
+        h2 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #ff4500;
+        }
+        /* Style des champs du formulaire */
+        form p {
+            margin: 0 0 15px 0;
+            position: relative;
+        }
+        form input {
+            width: 100%;
+            padding: 10px;
+            border: none;
+            border-radius: 6px;
+            background: #222;
+            color: #fff;
+            font-size: 16px;
+            box-sizing: border-box;
+            transition: 0.2s;
+        }
+        form input:focus {
+            outline: 2px solid #ff4500;
+            background: #2a2a2a;
+        }
+        /* Conteneur pour le champ mot de passe + icône */
+        .password-wrapper {
+            position: relative;
+            display: block;
+        }
+        .password-wrapper input {
+            padding-right: 40px; /* Laisse de la place pour l'icône */
+        }
+        .password-wrapper i {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: #888;
+            font-size: 1.2rem;
+            transition: color 0.2s;
+        }
+        .password-wrapper i:hover {
+            color: #ff4500;
+        }
+        /* Bouton de connexion */
+        form button {
+            width: 100%;
+            padding: 10px;
+            background: #ff4500;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            font-size: 16px;
+            cursor: pointer;
+            color: #fff;
+            transition: background 0.2s;
+        }
+        form button:hover {
+            background: #ff7300;
+        }
+        /* Messages flash */
+        .message {
+            margin-bottom: 15px;
+            padding: 10px;
+            border-radius: 6px;
+            text-align: center;
+        }
+        .message.error {
+            background: #a00;
+        }
+        .message.success {
+            background: #0a0;
+        }
+        /* Lien d'inscription */
+        p {
+            text-align: center;
+            margin-top: 15px;
+        }
+        a {
+            color: #ff7300;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+
+<div class="auth-container">
+    <h2>Admin Login</h2>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="message {{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+
+    <form method="post" id="login-form">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Login</button>
+    </form>
+
+    <p>Don't have an account? <a href="{% url 'admin_signup' %}">Sign up here</a></p>
+</div>
+
+<!-- Script pour ajouter les yeux sur les champs mot de passe -->
+<script>
+    (function() {
+        // Fonction pour envelopper chaque champ password avec un œil
+        function enhancePasswordFields() {
+            const passwordFields = document.querySelectorAll('input[type="password"]');
+            passwordFields.forEach(function(field) {
+                // Éviter de traiter plusieurs fois le même champ
+                if (field.parentNode.classList.contains('password-wrapper')) return;
+
+                // Créer le conteneur
+                const wrapper = document.createElement('div');
+                wrapper.className = 'password-wrapper';
+
+                // Insérer le wrapper avant le champ dans le DOM
+                field.parentNode.insertBefore(wrapper, field);
+                // Déplacer le champ dans le wrapper
+                wrapper.appendChild(field);
+
+                // Créer l'icône œil
+                const eyeIcon = document.createElement('i');
+                eyeIcon.className = 'far fa-eye-slash'; // œil barré initial
+                eyeIcon.setAttribute('aria-label', 'Afficher/masquer le mot de passe');
+                wrapper.appendChild(eyeIcon);
+
+                // Ajouter l'événement de clic
+                eyeIcon.addEventListener('click', function() {
+                    if (field.type === 'password') {
+                        field.type = 'text';
+                        eyeIcon.className = 'far fa-eye'; // œil ouvert
+                    } else {
+                        field.type = 'password';
+                        eyeIcon.className = 'far fa-eye-slash'; // œil barré
+                    }
+                });
+            });
+        }
+
+        // Exécuter après le chargement du DOM
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', enhancePasswordFields);
+        } else {
+            enhancePasswordFields();
+        }
+    })();
+</script>
+
+</body>
+</html>

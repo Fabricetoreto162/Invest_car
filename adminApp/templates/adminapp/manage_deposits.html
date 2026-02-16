@@ -1,0 +1,134 @@
+{% extends "adminapp/base_admin.html" %}
+{% load static %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <h3 class="mb-4">💰 Manage Deposits</h3>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-info">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+
+            <div class="table-responsive">
+
+                <table class="table table-bordered table-striped align-middle">
+
+                    <thead class="table-dark">
+                        <tr>
+                            <th>ID</th>
+                            <th>User</th>
+                            <th>Amount</th>
+                            <th>Network</th>
+                            <th>TX Hash</th>
+                            <th>Screenshot</th>
+                            <th>Status</th>
+                            <th>Date</th>
+                            <th width="180">Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for deposit in deposits %}
+
+                        <tr>
+                            <td>{{ deposit.id }}</td>
+
+                            <td>
+                                {{ deposit.user.phone }}
+                            </td>
+
+                            <td>
+                                <strong>{{ deposit.amount }} USDT</strong>
+                            </td>
+
+                            <td>
+                                {{ deposit.network }}
+                            </td>
+
+                            <td>
+                                {{ deposit.tx_hash|default:"-" }}
+                            </td>
+
+                            <td>
+                                {% if deposit.screenshot %}
+                                    <a href="{{ deposit.screenshot.url }}" target="_blank" class="btn btn-sm btn-secondary">
+                                        View
+                                    </a>
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if deposit.status == "PENDING" %}
+                                    <span class="badge bg-warning text-dark">
+                                        Pending
+                                    </span>
+                                {% elif deposit.status == "COMPLETED" %}
+                                    <span class="badge bg-success">
+                                        Completed
+                                    </span>
+                                {% else %}
+                                    <span class="badge bg-danger">
+                                        Rejected
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {{ deposit.created_at|date:"Y-m-d H:i" }}
+                            </td>
+
+                            <td>
+
+                                {% if deposit.status == "PENDING" %}
+
+                                    <a href="{% url 'confirm_deposit' deposit.id %}"
+                                       class="btn btn-success btn-sm mb-1">
+                                        ✔ Confirm
+                                    </a>
+
+                                    <a href="{% url 'reject_deposit' deposit.id %}"
+                                       class="btn btn-danger btn-sm">
+                                        ✖ Reject
+                                    </a>
+
+                                {% else %}
+                                    <span class="text-muted">No action</span>
+                                {% endif %}
+
+                            </td>
+                        </tr>
+
+                        {% empty %}
+
+                        <tr>
+                            <td colspan="9" class="text-center">
+                                No deposits found
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}
