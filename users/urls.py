@@ -3,6 +3,7 @@ from . import views
 
 urlpatterns = [
     path('', views.inscription_view, name='inscription'),
+    path('security/', views.set_security_password_view, name='security'),
     path('connexion/', views.connexion_view, name='connexion'),
     path("deconnexion/", views.deconnexion_view, name="deconnexion"),
     path("profile/", views.profile_view, name="profile"),  # dashboard

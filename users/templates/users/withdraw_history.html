@@ -51,10 +51,10 @@ Historique des retraits
     }
 
     .table {
-        color: var(--text-light);
+        color: white;
         margin-bottom: 0;
         border-collapse: separate;
-        border-spacing: 0 4px;
+        
     }
 
     .table thead th {
@@ -82,7 +82,7 @@ Historique des retraits
     .table td {
         padding: 1rem;
         border: none;
-        color: var(--text-light);
+        color: black;
         vertical-align: middle;
     }
 
@@ -151,7 +151,7 @@ Historique des retraits
 
             <thead>
                 <tr>
-                    <th>ID</th>
+                    
                     <th>
                         {% if current_language == "en" %}Amount{% else %}Montant{% endif %}
                     </th>
@@ -172,7 +172,7 @@ Historique des retraits
             <tbody>
                 {% for w in withdrawals %}
                 <tr>
-                    <td>#{{ w.id }}</td>
+                   
                     <td>{{ w.amount }} USDT</td>
                     <td>{{ w.fee }}</td>
                     <td>{{ w.net_amount }}</td>

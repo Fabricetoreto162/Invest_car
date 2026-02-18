@@ -3,6 +3,7 @@ from django.http import JsonResponse
 from django.shortcuts import render, redirect
 from django.contrib.auth import authenticate, login, logout, get_user_model
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.hashers import make_password
 
 from django.db import transaction
 from django.contrib.auth.hashers import check_password
@@ -16,6 +17,9 @@ from django.db import models
 from users.models import CustomUser, Deposit, Withdrawal
 
 User = get_user_model()
+
+
+
 
 
 # ==========================
@@ -50,11 +54,48 @@ def inscription_view(request):
             return redirect("inscription")
 
         # Création utilisateur
-        User.objects.create_user(phone=phone, password=password)
-        messages.success(request, "Inscription réussie, connectez-vous !")
-        return redirect("connexion")
+        user = User.objects.create_user(phone=phone, password=password)
+
+        # Connecter automatiquement l'utilisateur
+        login(request, user)
+
+        # Rediriger vers la page pour définir le mot de passe sécurité
+        messages.success(request, "Inscription réussie ! Veuillez définir votre mot de passe de sécurité.")
+        return redirect("set_security_password")
 
     return render(request, "users/inscription.html", {"current_language": current_language})
+
+
+
+
+
+
+@login_required
+def set_security_password_view(request):
+    user = request.user
+    current_language = request.session.get('language', 'fr')
+
+    if request.method == "POST":
+        password = request.POST.get("password")
+        password_confirm = request.POST.get("password_confirm")
+
+        if not password or not password_confirm:
+            messages.error(request, "Tous les champs sont requis")
+            return redirect("set_security_password")
+
+        if password != password_confirm:
+            messages.error(request, "Les mots de passe ne correspondent pas")
+            return redirect("set_security_password")
+
+        # Hash et sauvegarde
+        user.security_password = make_password(password)
+        user.save()
+
+        messages.success(request, "Mot de passe de sécurité défini avec succès")
+        return redirect("connexion")  # Redirige vers la page de retrait
+
+    return render(request, "users/set_security_password.html", {"current_language": current_language})
+
 
 
 # ==========================
@@ -326,6 +367,7 @@ def taches_page(request):
 
 
 
+
 @login_required
 def withdraw_view(request):
 
@@ -343,11 +385,18 @@ def withdraw_view(request):
         password = request.POST.get("password")
 
         # ========================
+        # Vérifier champs requis
+        # ========================
+        if not all([network, address, amount_input, password]):
+            messages.error(request, "All fields are required")
+            return redirect("withdraw")
+
+        # ========================
         # Vérifier montant
         # ========================
         try:
             amount = Decimal(amount_input)
-        except:
+        except Exception:
             messages.error(request, "Invalid amount")
             return redirect("withdraw")
 
@@ -358,6 +407,10 @@ def withdraw_view(request):
         # ========================
         # Vérifier mot de passe sécurité
         # ========================
+        if not user.security_password:
+            messages.error(request, "Security password not set")
+            return redirect("withdraw")
+
         if not check_password(password, user.security_password):
             messages.error(request, "Wrong security password")
             return redirect("withdraw")
@@ -403,12 +456,11 @@ def withdraw_view(request):
     return render(request, "users/withdraw.html", context)
 
 
-
-
 @login_required
 def withdrawal_history(request):
     user = request.user
-    withdrawals = user.withdrawals.all().order_by("-created_at")
+    withdrawals = Withdrawal.objects.filter(user=request.user).order_by("-created_at")
+
     current_language = request.session.get("language", "fr")
 
     context = {
